@@ -63,7 +63,7 @@ def sucesores(estado, mapa):
 
 def max_valor_ab(estado, mapa, profundidad, alfa, beta):
     if test_terminal(estado, mapa):
-        return utilidad(estado)
+        return eval_estado(estado, mapa)
 
     if profundidad == 0:
         return eval_estado(estado, mapa)
@@ -79,7 +79,7 @@ def max_valor_ab(estado, mapa, profundidad, alfa, beta):
 
 def min_valor_ab(estado, mapa, profundidad, alfa, beta):
     if test_terminal(estado, mapa):
-        return utilidad(estado)
+        return eval_estado(estado, mapa)
 
     if profundidad == 0:
             return eval_estado(estado, mapa)
