@@ -52,7 +52,9 @@ mapas = {1: nivel_1, 2: nivel_2, 3: nivel_3}
 def generar_mapa(nivel_mapa : int):
     if nivel_mapa not in mapas:
         raise ValueError("Mapa invalido :(")
-    
+    return mapas[nivel_mapa]
+
+    '''
     mapa = mapas[nivel_mapa]
     #asignaciones
     jugador = mapa["inicio_p"]
@@ -81,8 +83,10 @@ def generar_mapa(nivel_mapa : int):
 
     print("   +" + "--" * N)
     print("     " + " ".join(str(x) for x in range(1, N + 1)))
+    
 
 
 if __name__ == "__main__":
     for n in (1, 2, 3):
         generar_mapa(n)
+'''
