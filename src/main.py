@@ -47,6 +47,8 @@ num_nivel = 1   # Numero de nivel - inicializa en 1
 
 # Niveles
 nivel_1 = {
+    "ancho" : N,
+    "largo" : N,
     "inicio_p": (1,1),
     "inicio_g": (8,10),
     "salida": (10,10),
@@ -60,6 +62,8 @@ nivel_1 = {
 }
 
 nivel_2 = {
+    "ancho" : N,
+    "largo" : N,
     "inicio_p": (1,1),
     "inicio_g": (7,10),
     "salida": (10,10),
@@ -74,6 +78,8 @@ nivel_2 = {
 }
 
 nivel_3 = {
+    "ancho" : N,
+    "largo" : N,
     "inicio_p": (1,1),
     "inicio_g": (8,9),
     "salida": (10,10),
@@ -101,22 +107,7 @@ enemy_color = "blue"
 # ------------------------------------------------------------------------------------------------------- Codigo
 # Funcion principal del juego / "Game Loop" -------------------------------------------------------------
 def game():
-
     while True:
-
-        """
-        # busca eventos 
-        for event in pygame.event.get():
-            if event.type == pygame.QUIT:   
-             pygame.quit()
-             sys.exit()
-
-            if event.type == pygame.KEYDOWN:
-                keypressed = event.key
-
-            if event.type == pygame.KEYUP:
-                keypressed = None
-        """
         
         keypressed = None   #tecla presionada por el usuario
 
@@ -135,15 +126,27 @@ def game():
 
 
         # Seleccion de nivel
-        # if nivel1:
-        #   enemylvl1.get_WinCondition?
-            # -> yes:
-                # change to nivel2
-            # -> no:
-                # render nivel1
-        
-        #if nivel2:
-        #   enemylvl2.get_WinCondition?
+        '''
+        if nivel1:
+            enemigo1.GameOver? -> si: mostrar Game Over(Perdida)  no: continuar
+           
+            pos_jugador == salida?
+                -> si: cambia a nivel2
+                -> no: continuar
+           
+        if nivel2:
+            enemigo2.Gameover? -> si: mostrar Game Over(Perdida) no:continuar
+            pos_jugador == salida?
+                -> si: cambia a nivel2
+                -> no: continuar
+
+        if nivel3:
+            enemigo3.Gameover? -> si: mostrar Game Over(Perdida) no:continuar
+            pos_jugador == salida?
+                -> si: mostrar Game Over(Victoria)
+                -> no: continuar
+
+        '''
 
 
         juego = mapas[num_nivel]
@@ -151,6 +154,8 @@ def game():
         # Muestra en pantalla
         draw_level(num_nivel)
 
+
+        # Posicion / Movimiento del jugador -------------------------------------------------------------------
         if game_event.type == pygame.KEYDOWN:
             keypressed = game_event.key
 
@@ -160,41 +165,57 @@ def game():
                 player_pos.y -= cell_size # mueve arriba en pantalla
                 # actualiza posicion del jugador
                 juego["pos_py"] += 1
+                # cambia turno
+                # --
 
             if keypressed == pygame.K_s and es_valido(juego["pos_px"], juego["pos_py"]-1, num_nivel):     # S - abajo
                 # es valido mover una posicion hacia abajo?
                 player_pos.y += cell_size  # mueve abajo en pantalla
                 # actualiza posicion del jugador
                 juego["pos_py"] -= 1
+                # cambia turno
+                # --
 
             if keypressed == pygame.K_a and es_valido(juego["pos_px"]-1, juego["pos_py"], num_nivel):     # A - izquierda
                 # es valido mover una posicion hacia la izq?
                 player_pos.x -= cell_size
                 # actualiza posicion del jugador
                 juego["pos_px"] -= 1
+                # cambia turno
+                # --
 
             if keypressed == pygame.K_d and es_valido(juego["pos_px"]+1, juego["pos_py"], num_nivel):     # D - derecha
                 # es valido mover una posicion hacia la der?
                 player_pos.x += cell_size
                 # actualiza posicion del jugador
                 juego["pos_px"] += 1
+                # cambia turno
+                # --
 
-        # posicion/movimiento del jugador
-        #if player turn:
-            #if key pressed AND valid move (check with grid for Bounds + collision with walls)
-                # update player_grid_position
-                # enemy.sendPlayerPosition(player_grid_position)
-                # convert grid position to screen position
-                # move on screen accordingly
-                #wait for like 1 sec
-                # change turn to enemy
 
-        #if enemy turn:
-            # enemy_grid_position = enemy.getPosition() 
-            # convert gird position to screen position
-            # move on screen accordingly
-            # wait for like 2 sec
-            # change turn to player
+        if turno == 'G':
+            pass
+            '''
+            movimiento = pos_agente          # posicion actual por defecto
+
+            if nivel1:
+                movimiento = enemigo1.siguienteMovimiento(juego)        
+
+            if nivel2:
+                movimiento = enemigo2.siguienteMovimiento(juego)
+            
+            if nivel3:
+                movimiento = enemigo3.siguienteMovimiento(juego)
+        
+                
+            moverAgente(pos_agente, movimiento)
+
+            # actualizar posicion del enemigo
+            juego["pos_gx"], juego["pos_gy"] = movimiento
+
+            cambia turno
+            
+            '''
 
         # para mostrar en la pantalla
         pygame.display.update()
