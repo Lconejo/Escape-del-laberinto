@@ -165,7 +165,7 @@ def game():
 
             if keypressed == pygame.K_n:    #null move
                 turno = 'G'
-        
+         
         movimiento = (juego["pos_gx"], juego["pos_gy"])       # posicion actual del enemigo por defecto
         accion_n2 = None #accion para el nivel 2
 
@@ -211,6 +211,7 @@ def game():
             # cambia turno
             turno = 'P'
 
+        
 
         # Mostrar a pantalla --------------------------------------------------------------------------------
         # Limpia pantalla con un color
