@@ -46,11 +46,13 @@ mapa = mapas.mapas
 # Algoritmos de los enemigos ---------------
 import nivel1
 import nivel2
-import nivel3
+from nivel3 import Nivel3
 
 siguiente_movimiento_1 = nivel1.siguiente_movimiento1
 siguiente_movimiento_2 = nivel2.decision_alfa_beta
-siguiente_movimiento_3 = nivel3.Nivel3.siguiente_movimiento
+
+# Objeto para el nivel 3
+guardia3 = Nivel3()
 
 # Interfaz -----------------------------------------------------------------------------------------
 title_font = pygame.font.SysFont("determinationregular", 40)
@@ -85,23 +87,11 @@ def game():
     player_win = False
     global num_nivel
     global turno
+
+    # nivel a ser utilizado
+    juego = mapa[num_nivel]
  
     while True:
-        
-        keypressed = None   #tecla presionada por el usuario
-
-        # Espera a un evento del juego
-        game_event = pygame.event.wait()
-
-        if game_event.type == pygame.QUIT:  # pygame.QUIT es cuando se presiona X para cerrar ventana
-            pygame.quit()
-            sys.exit()
-
-        #limpia pantalla con un color
-        screen.fill("black")
-
-        # nivel a ser utilizado
-        juego = mapa[num_nivel]
 
         # Chequeos de condicion de victoria / perdida --------------------------------------------------------
         # Si llego a la salida
@@ -124,11 +114,19 @@ def game():
         # Si esta tocando al enemigo
         if (juego["pos_px"],juego["pos_py"]) == (juego["pos_gx"], juego["pos_gy"]):
             menu_game_over(player_win)
+        
+        # Resetea tecla presionada por el usuario
+        keypressed = None   #tecla presionada por el usuario
+        
+        # Espera a un evento del juego
+        game_event = pygame.event.wait()
 
-        # Muestra en pantalla
-        draw_level(num_nivel)
+        # Salir del juego
+        if game_event.type == pygame.QUIT:  # pygame.QUIT es cuando se presiona X para cerrar ventana
+            pygame.quit()
+            sys.exit()
 
-        # Posicion / Movimiento del jugador -------------------------------------------------------------------
+        # Posicion / Movimiento del jugador ---------------------------------------------
         if game_event.type == pygame.KEYDOWN:
             keypressed = game_event.key
 
@@ -164,8 +162,12 @@ def game():
                 juego["pos_px"] += 1
                 # cambia turno
                 turno = 'G'
+
+            if keypressed == pygame.K_n:    #null move
+                turno = 'G'
         
-        movimiento = (juego["pos_gx"], juego["pos_gy"])       # posicion actual por defecto
+        movimiento = (juego["pos_gx"], juego["pos_gy"])       # posicion actual del enemigo por defecto
+        accion_n2 = None #accion para el nivel 2
 
         if turno == 'G':
             if num_nivel == 1:
@@ -175,36 +177,51 @@ def game():
                     ((juego["pos_px"], juego["pos_py"])),
                     juego
                     )
-                print(movimiento)
                 
             elif num_nivel == 2:
                 # enemigo nivel 2 - MinMax AlfaBeta
-                movimiento = siguiente_movimiento_2(
-                    (juego["pos_gx"], juego["pos_gy"]),
-                    juego
+                accion_n2 = siguiente_movimiento_2(
+                    estado={"pos_g": (juego["pos_gx"], juego["pos_gy"]),
+                            "pos_p": (juego["pos_px"], juego["pos_py"]),
+                            "jugador": 'G'
+                    },
+                    mapa=juego
                 )
+                movimiento = moverAgente2(accion_n2,juego["pos_gx"], juego["pos_gy"])
                 
             elif num_nivel == 3:
                 # enemigo nivel 2 - MinMax AlfaBeta
-                movimiento = siguiente_movimiento_3(
-                    nivel3.Nivel3,
-                    pos_agente=(juego["pos_gx"], juego["pos_gy"]),
-                    pos_jugador=((juego["pos_px"], juego["pos_py"]))
+                tmp_player = "("+ str(juego["pos_px"]) + " , " + str(juego["pos_py"]) + ")"
+                tmp_enemy = "("+ str(juego["pos_gx"]) + " , " + str(juego["pos_gy"]) + ")"
+                print("Posicion jugador recibe: ",tmp_player)
+                print("Posicion enemigo recibe: ",tmp_enemy)
+
+                movimiento = guardia3.siguiente_movimiento(
+                    (juego["pos_gx"], juego["pos_gy"]),
+                    (juego["pos_px"], juego["pos_py"])
                 )
+                print("Enemigo: ",movimiento)
 
             # actualiza posicion del enemigo dentro del grid
             juego["pos_gx"], juego["pos_gy"] = movimiento
-
+            
             # actualiza posicion del enemigo en la pantalla
             enemy_pos.x, enemy_pos.y = gridToScreen(movimiento)
-
+            
             # cambia turno
             turno = 'P'
-            
 
+
+        # Mostrar a pantalla --------------------------------------------------------------------------------
+        # Limpia pantalla con un color
+        screen.fill("black")
+
+        # Dibuja los objetos
+        draw_level(num_nivel)
+        
         # para mostrar en la pantalla
         pygame.display.update()
-
+        
         # limita FPS a 60
         dt = clock.tick(60) / 1000  #nota: clock.tick devuelve el tiempo en milisegundos
         dt = max(0.001, min(0.1,dt)) #para 'edge cases', si llega a haber lag
@@ -361,5 +378,19 @@ def es_valido(x, y, num_nivel):
             break
 
     return bounded and noCollision
+
+def moverAgente2(accion, pos_gx, pos_gy):
+
+    if accion == "derecha":
+        pos_gx += 1
+    elif accion == "izquierda":
+        pos_gx -= 1
+    elif accion == "arriba":
+        pos_gy += 1
+    elif accion == "abajo":
+        pos_gy -= 1
+        
+    return (pos_gx,pos_gy)
+
 
 menu_inicio()
