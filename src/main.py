@@ -18,7 +18,8 @@ Semestre 2027-1
 import pygame
 import sys
 
-# ------------------------------------------------------------------------------------------------------- Variables
+
+# -----------------------------------------------------------------------------------------------------------
 
 # Setup del juego -------------------------------------------------
 pygame.init()
@@ -27,13 +28,36 @@ pygame.display.set_caption("Escape del Laberinto")  #nombre de la ventana
 clock = pygame.time.Clock() #reloj
 dt = 0.1    #tiempo delta, tiempo desde el ultimo cuadro(frame)
 
-# Menu/ Colores ----------------------------------------------------------------
+# Utilidades juego --------------------------------------------------------------
+turno = 'P'     # P- Jugador  G- Enemigo
+num_nivel = 1   # Numero de nivel - inicializa en 1
+player_win = False     # Revisa si el jugador ha ganado
+
+# Niveles -----------------------------------------------------------------------
+# Mapas
+import mapas
+
+nivel_1 = mapas.nivel_1
+nivel_2 = mapas.nivel_2
+nivel_3 = mapas.nivel_3
+
+mapa = mapas.mapas
+
+# Algoritmos de los enemigos ---------------
+import nivel1
+import nivel2
+import nivel3
+
+siguiente_movimiento_1 = nivel1.siguiente_movimiento1
+siguiente_movimiento_2 = nivel2.decision_alfa_beta
+siguiente_movimiento_3 = nivel3.Nivel3.siguiente_movimiento
+
+# Interfaz -----------------------------------------------------------------------------------------
 title_font = pygame.font.SysFont("determinationregular", 40)
 font = pygame.font.SysFont("determinationregular", 20)
 
-
-# Laberinto / Tablero / Cuadricula -----------------------------------------------
-N = 10  # tamaño
+# Laberinto / Tablero / Cuadricula 
+N = mapas.N     # numero de celdas / tamaño de la cuadricula
 
 wall_color = (30,30,210) # color azul neon
 cage_size = 400     # tamaño del tablero
@@ -41,63 +65,8 @@ cage_pos_x = (screen.get_width() - cage_size)/2     # posiciona en el centro de 
 cage_pos_y = (screen.get_height() - cage_size)/2  +50  # poco mas abajo del centro
 cell_size = cage_size/N    
 
-
-# Utilidades juego --------------------------------------------------------------
-turno = 'P'     # P- Jugador  G- Enemigo
-num_nivel = 1   # Numero de nivel - inicializa en 1
-player_win = False     # Revisa si el jugador ha ganado
-
-# Niveles
-nivel_1 = {
-    "ancho" : N,
-    "largo" : N,
-    "inicio_p": (1,1),
-    "inicio_g": (8,10),
-    "salida": (10,10),
-    "muros": {
-        (5,10),(6,9),(3,8),(7,7),(4,6),(6,5),(7,5),(3,4),(4,4),(7,3),(4,2),(7,2),(4,1)
-    },
-    "pos_px": 1,    # Las posiciones que se estaran actualizando a lo largo del juego
-    "pos_py": 1,
-    "pos_gx": 8,
-    "pos_gy": 10
-}
-
-nivel_2 = {
-    "ancho" : N,
-    "largo" : N,
-    "inicio_p": (1,1),
-    "inicio_g": (7,10),
-    "salida": (10,10),
-    "muros": {
-        (2,9),(3,9),(7,9),(4,8),(7,8),(2,7),(4,7),(2,6),(6,6),(7,6),(4,5),(1,4),(2,4),(4,4),(6,4),(7,4),(8,4),(4,3),
-        (2,2),(3,2),(6,2),(9,2),(6,1)
-    },
-    "pos_px": 1,    # Las posiciones que se estaran actualizando a lo largo del juego
-    "pos_py": 1,
-    "pos_gx": 7,
-    "pos_gy": 10
-}
-
-nivel_3 = {
-    "ancho" : N,
-    "largo" : N,
-    "inicio_p": (1,1),
-    "inicio_g": (8,9),
-    "salida": (10,10),
-    "muros": {
-        (7,10),(7,9),(5,8),(7,7),(4,6),(6,5),(2,4),(3,4),(6,4),(6,3),(3,2),(4,2)
-    },
-    "patrullaje": ((8,9),(9,9),(9,8),(8,8)),
-    "pos_px": 1,    # Las posiciones que se estaran actualizando a lo largo del juego
-    "pos_py": 1,
-    "pos_gx": 8,
-    "pos_gy": 9
-}
-
-mapas = {1: nivel_1, 2: nivel_2, 3: nivel_3}
-
-# Posicion del jugador en pantalla
+# Jugador / Enemigo / Salida en pantalla -------------------------------
+# Posicion del jugador en pantalla 
 player_pos = pygame.Vector2( cage_pos_x , (cage_pos_y + cell_size*(N-1)) )
 player_img = pygame.image.load('player.png').convert_alpha()
 
@@ -108,6 +77,7 @@ enemy_img = pygame.image.load('enemy.png').convert_alpha()
 # Salida
 salida_pos = pygame.Vector2( (cage_pos_x + cell_size*9) , cage_pos_y ) # posicion (10,10)
 salida_img = pygame.image.load('exit.png').convert()
+
 
 # ------------------------------------------------------------------------------------------------------- Codigo
 # Funcion principal del juego / "Game Loop" -------------------------------------------------------------
@@ -131,7 +101,7 @@ def game():
         screen.fill("black")
 
         # nivel a ser utilizado
-        juego = mapas[num_nivel]
+        juego = mapa[num_nivel]
 
         # Chequeos de condicion de victoria / perdida --------------------------------------------------------
         # Si llego a la salida
@@ -147,7 +117,7 @@ def game():
                 menu_game_over(player_win)
 
             # actualiza posiciones
-            juego = mapas[num_nivel]
+            juego = mapa[num_nivel]
             player_pos.x, player_pos.y = gridToScreen(juego["inicio_p"])
             enemy_pos.x, enemy_pos.y = gridToScreen(juego["inicio_g"])
 
@@ -169,7 +139,7 @@ def game():
                 # actualiza posicion del jugador
                 juego["pos_py"] += 1
                 # cambia turno
-                # --
+                turno = 'G'
 
             if keypressed == pygame.K_s and es_valido(juego["pos_px"], juego["pos_py"]-1, num_nivel):     # S - abajo
                 # es valido mover una posicion hacia abajo?
@@ -177,7 +147,7 @@ def game():
                 # actualiza posicion del jugador
                 juego["pos_py"] -= 1
                 # cambia turno
-                # --
+                turno = 'G'
 
             if keypressed == pygame.K_a and es_valido(juego["pos_px"]-1, juego["pos_py"], num_nivel):     # A - izquierda
                 # es valido mover una posicion hacia la izq?
@@ -185,7 +155,7 @@ def game():
                 # actualiza posicion del jugador
                 juego["pos_px"] -= 1
                 # cambia turno
-                # --
+                turno = 'G'
 
             if keypressed == pygame.K_d and es_valido(juego["pos_px"]+1, juego["pos_py"], num_nivel):     # D - derecha
                 # es valido mover una posicion hacia la der?
@@ -193,31 +163,44 @@ def game():
                 # actualiza posicion del jugador
                 juego["pos_px"] += 1
                 # cambia turno
-                # --
+                turno = 'G'
         
-        #movimiento = pos_agente          # posicion actual por defecto
+        movimiento = (juego["pos_gx"], juego["pos_gy"])       # posicion actual por defecto
 
         if turno == 'G':
-            pass
-            '''
-            if nivel1:
-                movimiento = enemigo1.siguienteMovimiento(juego)        
-
-            if nivel2:
-                movimiento = enemigo2.siguienteMovimiento(juego)
-            
-            if nivel3:
-                movimiento = enemigo3.siguienteMovimiento(juego)
-        
+            if num_nivel == 1:
+                # enemigo nivel 1 - A*
+                movimiento = siguiente_movimiento_1(
+                    (juego["pos_gx"], juego["pos_gy"]),
+                    ((juego["pos_px"], juego["pos_py"])),
+                    juego
+                    )
+                print(movimiento)
                 
-            moverAgente(movimiento)
+            elif num_nivel == 2:
+                # enemigo nivel 2 - MinMax AlfaBeta
+                movimiento = siguiente_movimiento_2(
+                    (juego["pos_gx"], juego["pos_gy"]),
+                    juego
+                )
+                
+            elif num_nivel == 3:
+                # enemigo nivel 2 - MinMax AlfaBeta
+                movimiento = siguiente_movimiento_3(
+                    nivel3.Nivel3,
+                    pos_agente=(juego["pos_gx"], juego["pos_gy"]),
+                    pos_jugador=((juego["pos_px"], juego["pos_py"]))
+                )
 
-            # actualizar posicion del enemigo
+            # actualiza posicion del enemigo dentro del grid
             juego["pos_gx"], juego["pos_gy"] = movimiento
 
-            cambia turno
+            # actualiza posicion del enemigo en la pantalla
+            enemy_pos.x, enemy_pos.y = gridToScreen(movimiento)
+
+            # cambia turno
+            turno = 'P'
             
-            '''
 
         # para mostrar en la pantalla
         pygame.display.update()
@@ -228,6 +211,20 @@ def game():
 
 
 # Interfaz ---------------------------------------------------------------------------------------------
+def gridToScreen(grid_Coords):
+    # (1,1) = ( cage_pos_x + 0 ,  cage_pos_y + cell_size*(N-1) )
+    # (1,10) = ( cage_pos_x + 0 ,  cage_pos_y + 0)
+    # (10,10) = ( cage_pos_x + cell_size*(N-1), cage_pos_y +0 )
+    # (10,1) = ( cage_pos_x + cell_size*(N-1) , cage_pos_y + cell_size*(N-1))
+
+    screen_Coords_x = cage_pos_x + (cell_size*(grid_Coords[0]-1))
+
+    screen_Coords_y = cage_pos_y + (cell_size*(N-grid_Coords[1]))
+
+    sCoords = (screen_Coords_x, screen_Coords_y)
+
+    return sCoords
+
 def draw_level(num_nivel):
     pygame.draw.rect(
         screen,     
@@ -265,8 +262,8 @@ def draw_level(num_nivel):
     screen.blit(salida_img, salida_pos)
 
     # Para los muros ------------------
-    mapa = mapas[num_nivel]
-    muros = mapa["muros"]
+    mapa_actual = mapa[num_nivel]
+    muros = mapa_actual["muros"]
 
     # Coordenadas de muros en pantalla
     muros_screen = set()
@@ -347,19 +344,6 @@ def menu_game_over(player_win):
         pygame.display.update()
 
 # Utilidades juego ----------------------------------------------------------------------------------------
-def gridToScreen(grid_Coords):
-    # (1,1) = ( cage_pos_x + 0 ,  cage_pos_y + cell_size*(N-1) )
-    # (1,10) = ( cage_pos_x + 0 ,  cage_pos_y + 0)
-    # (10,10) = ( cage_pos_x + cell_size*(N-1), cage_pos_y +0 )
-    # (10,1) = ( cage_pos_x + cell_size*(N-1) , cage_pos_y + cell_size*(N-1))
-
-    screen_Coords_x = cage_pos_x + (cell_size*(grid_Coords[0]-1))
-
-    screen_Coords_y = cage_pos_y + (cell_size*(N-grid_Coords[1]))
-
-    sCoords = (screen_Coords_x, screen_Coords_y)
-
-    return sCoords
 
 def es_valido(x, y, num_nivel):
     # si se encuentra dentro del grid
@@ -367,8 +351,8 @@ def es_valido(x, y, num_nivel):
 
     # para los muros
     noCollision = True
-    mapa = mapas[num_nivel]
-    muros = mapa["muros"]
+    mapa_actual = mapa[num_nivel]
+    muros = mapa_actual["muros"]
 
     # por cada muro :  si muro == coords -> X no es valido
     for m in muros:
@@ -377,9 +361,5 @@ def es_valido(x, y, num_nivel):
             break
 
     return bounded and noCollision
-
-def moverAgente():
-    return
-
 
 menu_inicio()
